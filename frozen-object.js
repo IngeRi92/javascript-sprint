@@ -2,6 +2,6 @@ const obj  = {
     isMarried: true,
     age: 32,
     middleName: undefined,
-    firstName: "Mary"
+    name: "Mary"
 };
 Object.freeze(obj);
