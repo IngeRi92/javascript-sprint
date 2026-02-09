@@ -1,5 +1,5 @@
 let person = {
-    ismarried: false,
+    isMarried: true,
     age: 32,
     middleName: undefined,
     firstName: "Mary"
