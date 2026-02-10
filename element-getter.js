@@ -3,7 +3,7 @@ function getFirstElement(argument){
 }
 
 function getLastElement(argument){
-    return argument.slice(-1);
+    return argument[argument.length - 1];
 }
 
 function getElementByIndex(argument, index){
