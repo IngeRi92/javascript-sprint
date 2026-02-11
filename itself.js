@@ -8,7 +8,7 @@ let deliveryPackage = {
     sender: sender
 }
 
-let trackingInf = {
+let trackingInfo = {
     status: "in transit",
     sender: sender
 }
