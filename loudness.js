@@ -1,7 +1,7 @@
 function makeLouder(string){
-    return string.toLowerCase();
+    return string.toUpperCase();
 }
 
 function makeQuieter(string){
-    return string.toUpperCase();
+    return string.toLowerCase();
 }
