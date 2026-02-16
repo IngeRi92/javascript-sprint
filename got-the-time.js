@@ -15,12 +15,18 @@ function printPrettyDate(date){
     }
     if (hours > 12){
         hours = hours - 12;
-    } else {
+    } else if (hours === 0) {
         hours = 12;
     }
 
     let minutes = date.getMinutes();
+    if(minutes < 10){
+        minutes = "0" + minutes;
+    }
     let seconds = date.getSeconds();
+    if(seconds < 10){
+        seconds = "0" + seconds;
+    }
 
     return `Today is ${dayName}, ${monthName} ${dayOfMonth}, ${year}, and the time is ${hours}:${minutes}:${seconds} ${amPm}.`;
 }
