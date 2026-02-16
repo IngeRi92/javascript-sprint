@@ -1,5 +1,5 @@
 function convert2DArrayToObjectArray(data){
-    return data.map(({ key, value }) => ({ [key]: value }));
+    return data.map(([key, value]) => ({ [key]: value }));
 }
 
 function convertArrayOfObjectsToStrings(objects) {
