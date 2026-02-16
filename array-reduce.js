@@ -3,6 +3,7 @@ function getTotalFromShoppingBasket(basket){
 }
 
 function getAverageAge(people){
+    if (people.length === 0) return 0;
     return people.reduce((accumulator, current) => accumulator + current.age, 0) / people.length;
 }
 
