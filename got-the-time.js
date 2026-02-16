@@ -18,6 +18,9 @@ function printPrettyDate(date){
     } else if (hours === 0) {
         hours = 12;
     }
+    if (hours < 10) {
+        hours = "0" + hours;
+    }
 
     let minutes = date.getMinutes();
     if(minutes < 10){
