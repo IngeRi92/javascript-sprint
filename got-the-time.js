@@ -31,5 +31,5 @@ function printPrettyDate(date){
         seconds = "0" + seconds;
     }
 
-    return `Today is ${dayName}, ${monthName} ${dayOfMonth}, ${year}, and the time is ${hours}:${minutes}:${seconds} ${amPm}.`;
+    console.log(`Today is ${dayName}, ${monthName} ${dayOfMonth}, ${year}, and the time is ${hours}:${minutes}:${seconds} ${amPm}.`);
 }
