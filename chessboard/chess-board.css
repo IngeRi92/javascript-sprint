@@ -1,0 +1,23 @@
+.chessboard{
+    display: grid;
+    grid-template-columns: repeat(8, 60px);
+    grid-template-rows: repeat(8, 60px);
+    gap: 0;
+}
+
+.square {
+    width: 60px;
+    height: 60px;
+}
+
+.square.white {
+    background-color: white;
+}
+
+.square.black {
+    background-color: black;
+}
+
+.square.selected {
+    background-color: red !important;
+}
