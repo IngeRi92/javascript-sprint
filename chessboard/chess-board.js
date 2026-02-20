@@ -11,6 +11,11 @@ function initializeChessboard(){
             const isWhite = (row + col) % 2 === 0;
             square.classList.add(isWhite ? "white" : "black");
             square.addEventListener("click", ()=> {
+                if (previoslySelected === square) {
+                    square.classList.remove("selected");
+                    previoslySelected = null;
+                    return;
+                }
                 if(previoslySelected && previoslySelected !== square){
                     previoslySelected.classList.remove("selected");
                 }
