@@ -37,5 +37,5 @@ underlineButton.addEventListener("click", function(){
     paragraph.classList.toggle("underline");
 });
 highlightButton.addEventListener("click", function(){
-    paragraph.classList.toggle("highlight");
+    contentDiv.classList.toggle("highlight");
 });
