@@ -11,8 +11,8 @@ let currentZone = "outside";
 
 function setPosition(element, x, y){
     const rect = element.getBoundingClientRect();
-    element.style.left = (x - rect.width / 2 + 15) + "px";
-    element.style.top  = (y - rect.height / 2+ 15) + "px";
+    element.style.left = (x - rect.width / 2) + "px";
+    element.style.top  = (y - rect.height / 2) + "px";
 }
 
 function clamp(value, min, max){
@@ -55,8 +55,11 @@ document.addEventListener("mousemove", event => {
     }
     if(current.classList.contains("trapped")) {
         const pos = getMousePosInZone(inside);
-        const x = clamp(pos.x, 0, pos.rect.width);
-        const y = clamp(pos.y, 0, pos.rect.height);
+        const currentRect = current.getBoundingClientRect();
+        const halfWidth = currentRect.width / 2;
+        const halfHeight = currentRect.height / 2;
+        const x = clamp(pos.x, halfWidth, pos.rect.width - halfWidth);
+        const y = clamp(pos.y, halfHeight, pos.rect.height - halfHeight);
 
         inside.appendChild(current);
         current.classList.remove("follow");
@@ -90,12 +93,10 @@ document.addEventListener("keydown", event =>{
     if(currentZone ==="inside"){
         inside.appendChild(char);
         char.classList.add("trapped");
-
         const pos = getMousePosInZone(inside);
         setPosition(char, pos.x, pos.y);
     } else {
         outside.appendChild(char);
-
         const pos = getMousePosInZone(outside);
         setPosition(char, pos.x, pos.y);
     }
