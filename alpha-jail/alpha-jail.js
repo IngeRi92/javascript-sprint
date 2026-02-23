@@ -53,30 +53,6 @@ function getClampedPositionInside(zone, element) {
     return { x, y };
 }
 
-document.addEventListener("mousemove", event => {
-    mouseX = event.clientX;
-    mouseY = event.clientY;
-    const inJail = mouseIsInJail() || inside.contains(event.target) || event.target === inside;
-    currentZone = inJail ? "inside" : "outside";
-    if (!current) return;
-    if(inJail){
-        if (!current.classList.contains("trapped")) {
-            current.classList.add("trapped");
-        }
-        inside.appendChild(current);
-        const pos = getClampedPositionInside(inside, current);
-        setPosition(current, pos.x, pos.y);
-        return;
-    }
-    if(current.classList.contains("trapped")) {
-        current.classList.remove("follow");
-        current = null;
-        return;
-    }
-    const pos = getMousePosInZone(outside);
-    setPosition(current, pos.x, pos.y);
-});
-
 function handleMove(event) {
     mouseX = event.clientX;
     mouseY = event.clientY;
@@ -91,6 +67,8 @@ function handleMove(event) {
         return;
     }
     if (current.classList.contains("trapped")) {
+        const pos = getClampedPositionInside(inside, current);
+        setPosition(current, pos.x, pos.y);
         current.classList.remove("follow");
         current = null;
         return;
@@ -118,7 +96,9 @@ document.addEventListener("keydown", event =>{
     const char = document.createElement("div");
     char.className = "character follow";
     char.textContent = event.key;
-    if(currentZone ==="inside"){
+    const spawnInside = mouseIsInJail();
+    currentZone = spawnInside ? "inside" : "outside";
+    if(spawnInside){
         inside.appendChild(char);
         char.classList.add("trapped");
         const pos = getClampedPositionInside(inside, char);
