@@ -41,6 +41,18 @@ function mouseIsInJail(){
     );
 }
 
+function getClampedPositionInside(zone, element) {
+    const rect = zone.getBoundingClientRect();
+    const charRect = element.getBoundingClientRect();
+    const halfW = charRect.width / 2;
+    const halfH = charRect.height / 2;
+    const rawX = mouseX - rect.left;
+    const rawY = mouseY - rect.top;
+    const x = clamp(rawX, halfW, rect.width - halfW);
+    const y = clamp(rawY, halfH, rect.height - halfH);
+    return { x, y };
+}
+
 document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
@@ -55,20 +67,15 @@ document.addEventListener("mousemove", event => {
     if(inJail){
         current.classList.add("trapped");
         inside.appendChild(current);
-        const pos = getMousePosInZone(inside);
+        const pos = getClampedPositionInside(inside, current);
         setPosition(current, pos.x, pos.y);
         return;
     }
     if(current.classList.contains("trapped")) {
         inside.appendChild(current);
         current.classList.remove("follow");
-        const pos = getMousePosInZone(inside);
-        const charRect = current.getBoundingClientRect();
-        const halfW = charRect.width / 2;
-        const halfH = charRect.height / 2;
-        const x = clamp(pos.x, halfW, pos.rect.width - halfW);
-        const y = clamp(pos.y, halfH, pos.rect.height - halfH);
-        setPosition(current, x, y);
+        const pos = getClampedPositionInside(inside, current);
+        setPosition(current, pos.x, pos.y);
         current = null;
         return;
     }
