@@ -32,17 +32,27 @@
     y: Math.min(Math.max(y, rect.top), rect.bottom),
   });
 
+  const clampCharacterCenterToRect = (el, x, y, rect) => {
+    const halfWidth = el.offsetWidth / 2;
+    const halfHeight = el.offsetHeight / 2;
+
+    return {
+      x: Math.min(Math.max(x, rect.left + halfWidth), rect.right - halfWidth),
+      y: Math.min(Math.max(y, rect.top + halfHeight), rect.bottom - halfHeight),
+    };
+  };
+
   const releaseTrappedActiveCharacter = (x, y) => {
     if (!activeCharacter) return;
     if (!activeCharacter.classList.contains("trapped")) return;
 
     const jailRect = inside.getBoundingClientRect();
-    const edgePoint = clampToRect(x, y, jailRect);
+    const edgePoint = clampCharacterCenterToRect(activeCharacter, x, y, jailRect);
     detachCharacter(activeCharacter, edgePoint.x, edgePoint.y);
     activeCharacter = null;
   };
 
-  document.addEventListener("mousemove", (event) => {
+  const handlePointerMove = (event) => {
     pointerX = event.clientX;
     pointerY = event.clientY;
 
@@ -53,10 +63,20 @@
     const isTrapped = activeCharacter.classList.contains("trapped");
 
     if (inJail) {
-      placeCharacter(activeCharacter, pointerX, pointerY);
-
       if (!isTrapped) {
         activeCharacter.classList.add("trapped");
+      }
+
+      if (activeCharacter.classList.contains("trapped")) {
+        const clampedPoint = clampCharacterCenterToRect(
+          activeCharacter,
+          pointerX,
+          pointerY,
+          jailRect
+        );
+        placeCharacter(activeCharacter, clampedPoint.x, clampedPoint.y);
+      } else {
+        placeCharacter(activeCharacter, pointerX, pointerY);
       }
       return;
     }
@@ -66,7 +86,12 @@
     } else {
       placeCharacter(activeCharacter, pointerX, pointerY);
     }
-  });
+  };
+
+  document.addEventListener("mousemove", handlePointerMove);
+  document.addEventListener("pointermove", handlePointerMove);
+  window.addEventListener("mousemove", handlePointerMove);
+  window.addEventListener("pointermove", handlePointerMove);
 
   const handleJailExit = (event) => {
     pointerX = event.clientX;
