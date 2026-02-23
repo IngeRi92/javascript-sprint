@@ -77,6 +77,30 @@ document.addEventListener("mousemove", event => {
     setPosition(current, pos.x, pos.y);
 });
 
+function handleMove(event) {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+    const inJail = mouseIsInJail() || inside.contains(event.target) || event.target === inside;
+    currentZone = inJail ? "inside" : "outside";
+    if (!current) return;
+    if (inJail) {
+        current.classList.add("trapped");
+        inside.appendChild(current);
+        const pos = getClampedPositionInside(inside, current);
+        setPosition(current, pos.x, pos.y);
+        return;
+    }
+    if (current.classList.contains("trapped")) {
+        current.classList.remove("follow");
+        current = null;
+        return;
+    }
+    const pos = getMousePosInZone(outside);
+    setPosition(current, pos.x, pos.y);
+}
+
+document.addEventListener("mousemove", handleMove);
+document.addEventListener("pointermove", handleMove);
 document.addEventListener("keydown", event =>{
     if (event.key === "Escape"){
         document.querySelectorAll(".character").forEach(element =>{
