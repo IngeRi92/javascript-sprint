@@ -1,129 +1,67 @@
-const outside = document.createElement("div");
-outside.className = "zone outside";
-const inside = document.createElement("div");
-inside.className = "zone inside";
-document.body.appendChild(outside);
-document.body.appendChild(inside);
+const outsideZone = document.createElement('div');
+outsideZone.className = 'zone outside';
+document.body.appendChild(outsideZone);
+const insideZone = document.createElement('div');
+insideZone.className = 'zone inside';
+document.body.appendChild(insideZone);
+const characterHalfSize = 15;
+let activeCharacter = null;
+let mousePositionX = 0;
+let mousePositionY = 0;
 
-let mouseX = 0;
-let mouseY = 0;
-let current = null;
-
-function setPosition(element, x, y){
-    const rect = element.getBoundingClientRect();
-    element.style.left = (x - rect.width / 2) + "px";
-    element.style.top = (y - rect.height / 2) + "px";
+function toPixels(value) {
+    return String(value) + 'px';
 }
 
-function clamp(value, min, max){
-    if (value < min) return min;
-    if (value > max) return max;
-    return value;
+function moveCharacter(character, x, y) {
+    character.style.left = toPixels(x - characterHalfSize);
+    character.style.top = toPixels(y - characterHalfSize);
 }
 
-function getMousePosInZone(zone){
-    const rect = zone.getBoundingClientRect();
-    return {
-        rect: rect,
-        x: mouseX - rect.left,
-        y: mouseY - rect.top
-    };
-}
-
-function mouseIsInJail(){
-    const jail = inside.getBoundingClientRect();
-    return (
-        mouseX > jail.left &&
-        mouseX < jail.right &&
-        mouseY > jail.top &&
-        mouseY < jail.bottom
-    );
-}
-
-function getClampedPositionInside(zone, element) {
-    const rect = zone.getBoundingClientRect();
-    const charRect = element.getBoundingClientRect();
-    const halfW = charRect.width / 2;
-    const halfH = charRect.height / 2;
-    const rawX = mouseX - rect.left;
-    const rawY = mouseY - rect.top;
-    const x = clamp(rawX, halfW, rect.width - halfW);
-    const y = clamp(rawY, halfH, rect.height - halfH);
-    return { x, y };
-}
-
-function handleMove(event) {
-    mouseX = event.clientX;
-    mouseY = event.clientY;
-    const inJail = mouseIsInJail();
-    if (!current) return;
-    if (current.classList.contains("trapped")) {
-        inside.appendChild(current);
-        const pos = getClampedPositionInside(inside, current);
-        setPosition(current, pos.x, pos.y);
-        if (!inJail) {
-            current.classList.remove("follow");
-            current = null;
-        }
+document.addEventListener('mousemove', function (mouseEvent) {
+    mousePositionX = mouseEvent.clientX;
+    mousePositionY = mouseEvent.clientY;
+    if (!activeCharacter) {
         return;
     }
-    if (inJail) {
-        current.classList.add("trapped");
-        inside.appendChild(current);
-        const pos = getClampedPositionInside(inside, current);
-        setPosition(current, pos.x, pos.y);
+    const jailBoundaryX = window.innerWidth / 2;
+    const isInsideJail = mousePositionX >= jailBoundaryX;
+    if (isInsideJail) {
+        activeCharacter.classList.add('trapped');
+        moveCharacter(activeCharacter, mousePositionX, mousePositionY);
         return;
     }
-    const pos = getMousePosInZone(outside);
-    setPosition(current, pos.x, pos.y);
-}
+    if (activeCharacter.classList.contains('trapped')) {
+        activeCharacter.classList.remove('follow');
+        activeCharacter.style.left = toPixels(jailBoundaryX);
+        activeCharacter = null;
+        return;
+    }
+    moveCharacter(activeCharacter, mousePositionX, mousePositionY);
+});
 
-function detachTrappedCurrent() {
-    if (!current || !current.classList.contains("trapped")) return;
-    inside.appendChild(current);
-    const pos = getClampedPositionInside(inside, current);
-    setPosition(current, pos.x, pos.y);
-    current.classList.remove("follow");
-    current = null;
-}
-
-document.addEventListener("mousemove", handleMove);
-document.addEventListener("pointermove", handleMove);
-window.addEventListener("mousemove", handleMove);
-window.addEventListener("pointermove", handleMove);
-outside.addEventListener("mousemove", handleMove);
-outside.addEventListener("pointermove", handleMove);
-inside.addEventListener("mousemove", handleMove);
-inside.addEventListener("pointermove", handleMove);
-inside.addEventListener("mouseleave", detachTrappedCurrent);
-inside.addEventListener("pointerleave", detachTrappedCurrent);
-document.addEventListener("keydown", event =>{
-    if (event.key === "Escape"){
-        document.querySelectorAll(".character").forEach(element =>{
-            element.remove();
+document.addEventListener('keydown', function (keyboardEvent) {
+    if (keyboardEvent.key === 'Escape') {
+        document.querySelectorAll('.character').forEach(function (characterElement) {
+            characterElement.remove();
         });
-        current = null;
+        activeCharacter = null;
         return;
     }
-    const isLetter = event.key.length === 1 && event.key >= "a" && event.key <= "z";
-    if(!isLetter) return;
-    if(current){
-        current.classList.remove("follow");
-        current = null;
+    const isLowercaseLetter =
+        keyboardEvent.key.length === 1 &&
+        keyboardEvent.key >= 'a' &&
+        keyboardEvent.key <= 'z';
+    if (!isLowercaseLetter) {
+        return;
     }
-    const char = document.createElement("div");
-    char.className = "character follow";
-    char.textContent = event.key;
-    const spawnInside = mouseIsInJail();
-    if(spawnInside){
-        inside.appendChild(char);
-        char.classList.add("trapped");
-        const pos = getClampedPositionInside(inside, char);
-        setPosition(char, pos.x, pos.y);
-    } else {
-        outside.appendChild(char);
-        const pos = getMousePosInZone(outside);
-        setPosition(char, pos.x, pos.y);
+    if (activeCharacter) {
+        activeCharacter.classList.remove('follow');
     }
-    current = char;
-})
+    const characterElement = document.createElement('div');
+    characterElement.className = 'character follow';
+    characterElement.textContent = keyboardEvent.key;
+    moveCharacter(characterElement, mousePositionX, mousePositionY);
+    document.body.appendChild(characterElement);
+    activeCharacter = characterElement;
+});
