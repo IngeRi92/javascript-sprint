@@ -78,10 +78,25 @@ function handleMove(event) {
     setPosition(current, pos.x, pos.y);
 }
 
+function detachTrappedCurrent() {
+    if (!current || !current.classList.contains("trapped")) return;
+    inside.appendChild(current);
+    const pos = getClampedPositionInside(inside, current);
+    setPosition(current, pos.x, pos.y);
+    current.classList.remove("follow");
+    current = null;
+}
+
 document.addEventListener("mousemove", handleMove);
 document.addEventListener("pointermove", handleMove);
 window.addEventListener("mousemove", handleMove);
 window.addEventListener("pointermove", handleMove);
+outside.addEventListener("mousemove", handleMove);
+outside.addEventListener("pointermove", handleMove);
+inside.addEventListener("mousemove", handleMove);
+inside.addEventListener("pointermove", handleMove);
+inside.addEventListener("mouseleave", detachTrappedCurrent);
+inside.addEventListener("pointerleave", detachTrappedCurrent);
 document.addEventListener("keydown", event =>{
     if (event.key === "Escape"){
         document.querySelectorAll(".character").forEach(element =>{
