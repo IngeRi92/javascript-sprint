@@ -103,7 +103,7 @@ document.addEventListener("keydown", event =>{
     if(currentZone ==="inside"){
         inside.appendChild(char);
         char.classList.add("trapped");
-        const pos = getMousePosInZone(inside);
+        const pos = getClampedPositionInside(inside, char);
         setPosition(char, pos.x, pos.y);
     } else {
         outside.appendChild(char);
