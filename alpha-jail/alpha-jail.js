@@ -60,6 +60,12 @@
     }
   });
 
+  inside.addEventListener("mouseleave", (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    releaseTrappedActiveCharacter(pointerX, pointerY);
+  });
+
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       document.querySelectorAll(".character").forEach((el) => el.remove());
