@@ -32,6 +32,16 @@
     y: Math.min(Math.max(y, rect.top), rect.bottom),
   });
 
+  const releaseTrappedActiveCharacter = (x, y) => {
+    if (!activeCharacter) return;
+    if (!activeCharacter.classList.contains("trapped")) return;
+
+    const jailRect = inside.getBoundingClientRect();
+    const edgePoint = clampToRect(x, y, jailRect);
+    detachCharacter(activeCharacter, edgePoint.x, edgePoint.y);
+    activeCharacter = null;
+  };
+
   document.addEventListener("mousemove", (event) => {
     pointerX = event.clientX;
     pointerY = event.clientY;
@@ -52,19 +62,20 @@
     }
 
     if (isTrapped) {
-      const edgePoint = clampToRect(pointerX, pointerY, jailRect);
-      detachCharacter(activeCharacter, edgePoint.x, edgePoint.y);
-      activeCharacter = null;
+      releaseTrappedActiveCharacter(pointerX, pointerY);
     } else {
       placeCharacter(activeCharacter, pointerX, pointerY);
     }
   });
 
-  inside.addEventListener("mouseleave", (event) => {
+  const handleJailExit = (event) => {
     pointerX = event.clientX;
     pointerY = event.clientY;
     releaseTrappedActiveCharacter(pointerX, pointerY);
-  });
+  };
+
+  inside.addEventListener("mouseleave", handleJailExit);
+  inside.addEventListener("mouseout", handleJailExit);
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
@@ -74,8 +85,12 @@
     }
     if (!isLowercaseLetter(event.key)) return;
     if (activeCharacter) {
-      detachCharacter(activeCharacter, pointerX, pointerY);
-      activeCharacter = null;
+      if (activeCharacter.classList.contains("trapped")) {
+        releaseTrappedActiveCharacter(pointerX, pointerY);
+      } else {
+        detachCharacter(activeCharacter, pointerX, pointerY);
+        activeCharacter = null;
+      }
     }
     const character = document.createElement("div");
     character.className = "character follow";
