@@ -61,7 +61,12 @@ document.addEventListener('keydown', function (keyboardEvent) {
     const characterElement = document.createElement('div');
     characterElement.className = 'character follow';
     characterElement.textContent = keyboardEvent.key;
-    moveCharacter(characterElement, mousePositionX, mousePositionY);
+    if (mousePositionX >= window.innerWidth / 2) {
+        characterElement.classList.add('trapped');
+        moveCharacter(characterElement, mousePositionX, mousePositionY);
+    } else {
+        moveCharacter(characterElement, mousePositionX, mousePositionY);
+    }
     document.body.appendChild(characterElement);
     activeCharacter = characterElement;
 });
