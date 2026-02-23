@@ -8,31 +8,32 @@ const characterHalfSize = 15;
 let activeCharacter = null;
 let mousePositionX = 0;
 let mousePositionY = 0;
-
-function getMousePosition(mouseEvent) {
-    const x =
-                typeof mouseEvent.x === 'number'
-                        ? mouseEvent.x
-                        : typeof mouseEvent.clientX === 'number'
-                            ? mouseEvent.clientX
-              : typeof mouseEvent.pageX === 'number'
-                ? mouseEvent.pageX
-                : mousePositionX;
-
-    const y =
-                typeof mouseEvent.y === 'number'
-                        ? mouseEvent.y
-                        : typeof mouseEvent.clientY === 'number'
-                            ? mouseEvent.clientY
-              : typeof mouseEvent.pageY === 'number'
-                ? mouseEvent.pageY
-                : mousePositionY;
-
-    return { x, y };
-}
+const handledEvents = new WeakSet();
+const outsideZone = document.createElement('div');
+outsideZone.className = 'zone outside';
+document.body.appendChild(outsideZone);
+const insideZone = document.createElement('div');
+insideZone.className = 'zone inside';
+document.body.appendChild(insideZone);
+let mouseX = 0;
+let mouseY = 0;
 
 function toPixels(value) {
     return String(value) + 'px';
+}
+
+function getEventX(event) {
+    if (typeof event.clientX === 'number') return event.clientX;
+    if (typeof event.x === 'number') return event.x;
+    if (typeof event.pageX === 'number') return event.pageX;
+    return mouseX;
+}
+
+function getEventY(event) {
+    if (typeof event.clientY === 'number') return event.clientY;
+    if (typeof event.y === 'number') return event.y;
+    if (typeof event.pageY === 'number') return event.pageY;
+    return mouseY;
 }
 
 function moveCharacter(character, x, y) {
@@ -40,56 +41,54 @@ function moveCharacter(character, x, y) {
     character.style.top = toPixels(y - characterHalfSize);
 }
 
-function handleMouseMove(mouseEvent) {
-    const position = getMousePosition(mouseEvent);
-    mousePositionX = position.x;
-    mousePositionY = position.y;
-    if (!activeCharacter) {
-        return;
-    }
-    const jailBoundaryX = window.innerWidth / 2;
-    const isInsideJail = mousePositionX > jailBoundaryX;
-    if (isInsideJail) {
+function isLowercaseLetter(key) {
+    return key.length === 1 && key >= 'a' && key <= 'z';
+}
+
+function onMouseMove(event) {
+    mouseX = getEventX(event);
+    mouseY = getEventY(event);
+    if (!activeCharacter) return;
+    const jailEdge = window.innerWidth / 2;
+    const insideJail = mouseX > jailEdge;
+    if (insideJail) {
         activeCharacter.classList.add('trapped');
-        moveCharacter(activeCharacter, mousePositionX, mousePositionY);
+        moveCharacter(activeCharacter, mouseX, mouseY);
         return;
     }
     if (activeCharacter.classList.contains('trapped')) {
         activeCharacter.classList.remove('follow');
-        activeCharacter.style.left = toPixels(jailBoundaryX);
+        activeCharacter.style.left = toPixels(jailEdge);
         activeCharacter = null;
         return;
     }
-    moveCharacter(activeCharacter, mousePositionX, mousePositionY);
+
+    moveCharacter(activeCharacter, mouseX, mouseY);
 }
 
-function handleKeyDown(keyboardEvent) {
-    if (keyboardEvent.key === 'Escape') {
-        document.querySelectorAll('.character').forEach(function (characterElement) {
-            characterElement.remove();
+function onKeyDown(event) {
+    if (event.key === 'Escape') {
+        document.querySelectorAll('.character').forEach(function (character) {
+            character.remove();
         });
         activeCharacter = null;
         return;
     }
-    const isLowercaseLetter =
-        keyboardEvent.key.length === 1 &&
-        keyboardEvent.key >= 'a' &&
-        keyboardEvent.key <= 'z';
-    if (!isLowercaseLetter) {
-        return;
-    }
+    if (!isLowercaseLetter(event.key)) return;
     if (activeCharacter) {
         activeCharacter.classList.remove('follow');
     }
-    const characterElement = document.createElement('div');
-    characterElement.className = 'character follow';
-    characterElement.textContent = keyboardEvent.key;
-    if (mousePositionX > window.innerWidth / 2) {
-        characterElement.classList.add('trapped');
+
+    const character = document.createElement('div');
+    character.className = 'character follow';
+    character.textContent = event.key;
+    if (mouseX > window.innerWidth / 2) {
+        character.classList.add('trapped');
     }
-    moveCharacter(characterElement, mousePositionX, mousePositionY);
-    document.body.appendChild(characterElement);
-    activeCharacter = characterElement;
+    moveCharacter(character, mouseX, mouseY);
+    document.body.appendChild(character);
+    activeCharacter = character;
 }
-window.addEventListener('mousemove', handleMouseMove, true);
-window.addEventListener('keydown', handleKeyDown, true);
+
+window.addEventListener('mousemove', onMouseMove);
+window.addEventListener('keydown', onKeyDown);
