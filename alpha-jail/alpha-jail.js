@@ -25,7 +25,7 @@ document.addEventListener('mousemove', function (mouseEvent) {
         return;
     }
     const jailBoundaryX = window.innerWidth / 2;
-    const isInsideJail = mousePositionX >= jailBoundaryX;
+    const isInsideJail = mousePositionX > jailBoundaryX;
     if (isInsideJail) {
         activeCharacter.classList.add('trapped');
         moveCharacter(activeCharacter, mousePositionX, mousePositionY);
@@ -61,7 +61,7 @@ document.addEventListener('keydown', function (keyboardEvent) {
     const characterElement = document.createElement('div');
     characterElement.className = 'character follow';
     characterElement.textContent = keyboardEvent.key;
-    if (mousePositionX >= window.innerWidth / 2) {
+    if (mousePositionX > window.innerWidth / 2) {
         characterElement.classList.add('trapped');
         moveCharacter(characterElement, mousePositionX, mousePositionY);
     } else {
