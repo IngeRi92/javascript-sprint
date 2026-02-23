@@ -1,114 +1,103 @@
-(() => {
-  const outside = document.createElement("div");
-  outside.className = "zone outside";
+const outside = document.createElement("div");
+outside.className = "zone outside";
+const inside = document.createElement("div");
+inside.className = "zone inside";
+document.body.appendChild(outside);
+document.body.appendChild(inside);
+let mouseX = 0;
+let mouseY = 0;
+let current = null;
+let currentZone = "outside";
 
-  const inside = document.createElement("div");
-  inside.className = "zone inside";
+function setPosition(element, x, y){
+    const rect = element.getBoundingClientRect();
+    element.style.left = (x - rect.width / 2 + 15) + "px";
+    element.style.top  = (y - rect.height / 2+ 15) + "px";
+}
 
-  document.body.append(outside, inside);
+function clamp(value, min, max){
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+}
 
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-  let activeCharacter = null;
-
-  const isLowercaseLetter = (key) => /^[a-z]$/.test(key);
-
-  const isInRect = (x, y, rect) =>
-    x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-
-  const placeCharacter = (character, x, y) => {
-    character.style.left = `${x}px`;
-    character.style.top = `${y}px`;
-  };
-
-  const clampCharacterToJail = (character, x, y) => {
-    const jailRect = inside.getBoundingClientRect();
-    const halfWidth = (character.offsetWidth || 30) / 2;
-    const halfHeight = (character.offsetHeight || 30) / 2;
-
+function getMousePosInZone(zone){
+    const rect = zone.getBoundingClientRect();
     return {
-      x: Math.min(Math.max(x, jailRect.left + halfWidth), jailRect.right - halfWidth),
-      y: Math.min(Math.max(y, jailRect.top + halfHeight), jailRect.bottom - halfHeight),
+        rect: rect,
+        x: mouseX - rect.left,
+        y: mouseY - rect.top
     };
-  };
+}
 
-  const detachCharacter = (character, x, y) => {
-    character.classList.remove("follow");
-    placeCharacter(character, x, y);
-  };
+function mouseIsInJail(){
+    const jail = inside.getBoundingClientRect();
+    return (
+        mouseX >= jail.left &&
+        mouseX <= jail.right &&
+        mouseY >= jail.top &&
+        mouseY <= jail.bottom
+    );
+}
 
-  const releaseIfTrapped = () => {
-    if (!activeCharacter) return;
-    if (!activeCharacter.classList.contains("trapped")) return;
-
-    const edgePoint = clampCharacterToJail(activeCharacter, mouseX, mouseY);
-    detachCharacter(activeCharacter, edgePoint.x, edgePoint.y);
-    activeCharacter = null;
-  };
-
-  const onMove = (event) => {
+document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
-
-    if (!activeCharacter) return;
-
-    const jailRect = inside.getBoundingClientRect();
-    const pointerInsideJail = isInRect(mouseX, mouseY, jailRect);
-    const isTrapped = activeCharacter.classList.contains("trapped");
-
-    if (isTrapped && !pointerInsideJail) {
-      releaseIfTrapped();
-      return;
+    const inJail = mouseIsInJail();
+    currentZone = inJail ? "inside" : "outside";
+    if (!current) return;
+    if(inJail){
+        current.classList.add("trapped");
+        inside.appendChild(current);
+        const pos = getMousePosInZone(inside);
+        setPosition(current, pos.x, pos.y);
+        return;
     }
+    if(current.classList.contains("trapped")) {
+        const pos = getMousePosInZone(inside);
+        const x = clamp(pos.x, 0, pos.rect.width);
+        const y = clamp(pos.y, 0, pos.rect.height);
 
-    if (!isTrapped && pointerInsideJail) {
-      activeCharacter.classList.add("trapped");
+        inside.appendChild(current);
+        current.classList.remove("follow");
+        setPosition(current, x, y);
+
+        current = null;
+        return;
     }
+    const pos = getMousePosInZone(outside);
+    setPosition(current, pos.x, pos.y);
+});
 
-    if (activeCharacter.classList.contains("trapped")) {
-      const clamped = clampCharacterToJail(activeCharacter, mouseX, mouseY);
-      placeCharacter(activeCharacter, clamped.x, clamped.y);
+document.addEventListener("keydown", event =>{
+    if (event.key === "Escape"){
+        document.querySelectorAll(".character").forEach(element =>{
+            element.remove();
+        });
+        current = null;
+        return;
+    }
+    const isLetter = event.key.length === 1 && event.key >= "a" && event.key <= "z";
+    if(!isLetter) return;
+
+    if(current){
+        current.classList.remove("follow");
+        current = null;
+    }
+    const char = document.createElement("div");
+    char.className = "character follow";
+    char.textContent = event.key;
+    if(currentZone ==="inside"){
+        inside.appendChild(char);
+        char.classList.add("trapped");
+
+        const pos = getMousePosInZone(inside);
+        setPosition(char, pos.x, pos.y);
     } else {
-      placeCharacter(activeCharacter, mouseX, mouseY);
+        outside.appendChild(char);
+
+        const pos = getMousePosInZone(outside);
+        setPosition(char, pos.x, pos.y);
     }
-  };
-
-  document.addEventListener("mousemove", onMove);
-  document.addEventListener("pointermove", onMove);
-  inside.addEventListener("mouseleave", releaseIfTrapped);
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      document.querySelectorAll(".character").forEach((character) => character.remove());
-      activeCharacter = null;
-      return;
-    }
-
-    if (!isLowercaseLetter(event.key)) return;
-
-    if (activeCharacter) {
-      if (activeCharacter.classList.contains("trapped")) {
-        releaseIfTrapped();
-      } else {
-        detachCharacter(activeCharacter, mouseX, mouseY);
-        activeCharacter = null;
-      }
-    }
-
-    const character = document.createElement("div");
-    character.className = "character follow";
-    character.textContent = event.key;
-    document.body.appendChild(character);
-
-    const jailRect = inside.getBoundingClientRect();
-    if (isInRect(mouseX, mouseY, jailRect)) {
-      character.classList.add("trapped");
-      const clamped = clampCharacterToJail(character, mouseX, mouseY);
-      placeCharacter(character, clamped.x, clamped.y);
-    } else {
-      placeCharacter(character, mouseX, mouseY);
-    }
-
-    activeCharacter = character;
-  });
-})();
+    current = char;
+});
