@@ -39,8 +39,10 @@ function mouseIsInJail(){
         mouseY < jail.bottom
     );
 }
-function detachTrappedAtEdge() {
+function detachTrappedAtEdge(event) {
     if (!current || !current.classList.contains("trapped")) return;
+    if (event && typeof event.clientX === "number") mouseX = event.clientX;
+    if (event && typeof event.clientY === "number") mouseY = event.clientY;
     const pos = getMousePosInZone(inside);
     const r = current.getBoundingClientRect();
     const x = clamp(pos.x, r.width / 2, pos.rect.width - r.width / 2);
@@ -51,6 +53,11 @@ function detachTrappedAtEdge() {
     current = null;
 }
 inside.addEventListener("mouseleave", detachTrappedAtEdge);
+inside.addEventListener("mouseout", (event) => {
+    if (!inside.contains(event.relatedTarget)) {
+        detachTrappedAtEdge(event);
+    }
+});
 document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
