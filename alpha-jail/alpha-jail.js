@@ -56,7 +56,7 @@ function getClampedPositionInside(zone, element) {
 function handleMove(event) {
     mouseX = event.clientX;
     mouseY = event.clientY;
-    const inJail = mouseIsInJail() || inside.contains(event.target) || event.target === inside;
+    const inJail = mouseIsInJail();
     currentZone = inJail ? "inside" : "outside";
     if (!current) return;
     if (inJail) {
@@ -79,6 +79,8 @@ function handleMove(event) {
 
 document.addEventListener("mousemove", handleMove);
 document.addEventListener("pointermove", handleMove);
+window.addEventListener("mousemove", handleMove);
+window.addEventListener("pointermove", handleMove);
 document.addEventListener("keydown", event =>{
     if (event.key === "Escape"){
         document.querySelectorAll(".character").forEach(element =>{
