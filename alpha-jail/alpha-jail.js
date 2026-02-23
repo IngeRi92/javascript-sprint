@@ -33,13 +33,24 @@ function getMousePosInZone(zone){
 function mouseIsInJail(){
     const jail = inside.getBoundingClientRect();
     return (
-        mouseX >= jail.left &&
-        mouseX <= jail.right &&
-        mouseY >= jail.top &&
-        mouseY <= jail.bottom
+        mouseX > jail.left &&
+        mouseX < jail.right &&
+        mouseY > jail.top &&
+        mouseY < jail.bottom
     );
 }
-
+function detachTrappedAtEdge() {
+    if (!current || !current.classList.contains("trapped")) return;
+    const pos = getMousePosInZone(inside);
+    const r = current.getBoundingClientRect();
+    const x = clamp(pos.x, r.width / 2, pos.rect.width - r.width / 2);
+    const y = clamp(pos.y, r.height / 2, pos.rect.height - r.height / 2);
+    inside.appendChild(current);
+    current.classList.remove("follow");
+    setPosition(current, x, y);
+    current = null;
+}
+inside.addEventListener("mouseleave", detachTrappedAtEdge);
 document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
