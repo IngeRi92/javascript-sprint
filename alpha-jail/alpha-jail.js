@@ -65,9 +65,6 @@ function detachCurrentIntoJail(event) {
     current = null;
 }
 
-inside.addEventListener("mouseleave", detachCurrentIntoJail);
-inside.addEventListener("pointerleave", detachCurrentIntoJail);
-
 document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
@@ -75,16 +72,17 @@ document.addEventListener("mousemove", event => {
     currentZone = inJail ? "inside" : "outside";
     if (!current) return;
     if(inJail){
-        current.classList.add("trapped");
-        current.classList.remove("follow");
+        if (!current.classList.contains("trapped")) {
+            current.classList.add("trapped");
+        }
         inside.appendChild(current);
         const pos = getClampedPositionInside(inside, current);
         setPosition(current, pos.x, pos.y);
         return;
     }
     if(current.classList.contains("trapped")) {
-        inside.appendChild(current);
         current.classList.remove("follow");
+        inside.appendChild(current);
         const pos = getClampedPositionInside(inside, current);
         setPosition(current, pos.x, pos.y);
         current = null;
@@ -112,7 +110,6 @@ document.addEventListener("keydown", event =>{
     char.className = "character follow";
     char.textContent = event.key;
     if(currentZone ==="inside"){
-        char.className = "character trapped";
         inside.appendChild(char);
         char.classList.add("trapped");
         const pos = getClampedPositionInside(inside, char);
