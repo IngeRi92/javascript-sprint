@@ -10,22 +10,24 @@ let mousePositionX = 0;
 let mousePositionY = 0;
 
 function getMousePosition(mouseEvent) {
-        const x =
-                typeof mouseEvent.clientX === 'number'
-                        ? mouseEvent.clientX
-                        : typeof mouseEvent.x === 'number'
-                            ? mouseEvent.x
-                            : typeof mouseEvent.pageX === 'number'
-                                ? mouseEvent.pageX
-                                : mousePositionX;
-        const y =
-                typeof mouseEvent.clientY === 'number'
-                        ? mouseEvent.clientY
-                        : typeof mouseEvent.y === 'number'
-                            ? mouseEvent.y
-                            : typeof mouseEvent.pageY === 'number'
-                                ? mouseEvent.pageY
-                                : mousePositionY;
+    const x =
+                typeof mouseEvent.x === 'number'
+                        ? mouseEvent.x
+                        : typeof mouseEvent.clientX === 'number'
+                            ? mouseEvent.clientX
+              : typeof mouseEvent.pageX === 'number'
+                ? mouseEvent.pageX
+                : mousePositionX;
+
+    const y =
+                typeof mouseEvent.y === 'number'
+                        ? mouseEvent.y
+                        : typeof mouseEvent.clientY === 'number'
+                            ? mouseEvent.clientY
+              : typeof mouseEvent.pageY === 'number'
+                ? mouseEvent.pageY
+                : mousePositionY;
+
     return { x, y };
 }
 
@@ -38,7 +40,7 @@ function moveCharacter(character, x, y) {
     character.style.top = toPixels(y - characterHalfSize);
 }
 
-window.addEventListener('mousemove', function (mouseEvent) {
+function handleMouseMove(mouseEvent) {
     const position = getMousePosition(mouseEvent);
     mousePositionX = position.x;
     mousePositionY = position.y;
@@ -59,9 +61,9 @@ window.addEventListener('mousemove', function (mouseEvent) {
         return;
     }
     moveCharacter(activeCharacter, mousePositionX, mousePositionY);
-});
+}
 
-window.addEventListener('keydown', function (keyboardEvent) {
+function handleKeyDown(keyboardEvent) {
     if (keyboardEvent.key === 'Escape') {
         document.querySelectorAll('.character').forEach(function (characterElement) {
             characterElement.remove();
@@ -84,10 +86,10 @@ window.addEventListener('keydown', function (keyboardEvent) {
     characterElement.textContent = keyboardEvent.key;
     if (mousePositionX > window.innerWidth / 2) {
         characterElement.classList.add('trapped');
-        moveCharacter(characterElement, mousePositionX, mousePositionY);
-    } else {
-        moveCharacter(characterElement, mousePositionX, mousePositionY);
     }
+    moveCharacter(characterElement, mousePositionX, mousePositionY);
     document.body.appendChild(characterElement);
     activeCharacter = characterElement;
-});
+}
+window.addEventListener('mousemove', handleMouseMove, true);
+window.addEventListener('keydown', handleKeyDown, true);
