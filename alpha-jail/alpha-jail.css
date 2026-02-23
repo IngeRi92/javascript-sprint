@@ -1,3 +1,7 @@
+:root {
+  --orange: orange;
+}
+
 html, body {
     margin: 0;
     height: 100%;
@@ -29,5 +33,5 @@ html, body {
 }
 
 .character.trapped {
-    background: orange;
+    background: var(--orange);
 }

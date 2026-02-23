@@ -11,8 +11,9 @@ let current = null;
 let currentZone = "outside";
 
 function setPosition(element, x, y){
-    element.style.left = (x - 15) + "px";
-    element.style.top = (y - 15) + "px";
+    const rect = element.getBoundingClientRect();
+    element.style.left = (x - rect.width / 2) + "px";
+    element.style.top = (y - rect.height / 2) + "px";
 }
 
 function clamp(value, min, max){
@@ -58,8 +59,8 @@ document.addEventListener("mousemove", event => {
         const x = clamp(pos.x, 0, pos.rect.width);
         const y = clamp(pos.y, 0, pos.rect.height);
         inside.appendChild(current);
-        setPosition(current, x, y);
         current.classList.remove("follow");
+        setPosition(current, x, y);
         current = null;
         return;
     }
