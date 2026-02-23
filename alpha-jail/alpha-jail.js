@@ -53,6 +53,21 @@ function getClampedPositionInside(zone, element) {
     return { x, y };
 }
 
+function detachCurrentIntoJail(event) {
+    if (!current) return;
+    if (!current.classList.contains("trapped")) return;
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+    inside.appendChild(current);
+    current.classList.remove("follow");
+    const pos = getClampedPositionInside(inside, current);
+    setPosition(current, pos.x, pos.y);
+    current = null;
+}
+
+inside.addEventListener("mouseleave", detachCurrentIntoJail);
+inside.addEventListener("pointerleave", detachCurrentIntoJail);
+
 document.addEventListener("mousemove", event => {
     mouseX = event.clientX;
     mouseY = event.clientY;
