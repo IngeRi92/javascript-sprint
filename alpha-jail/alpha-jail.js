@@ -73,11 +73,6 @@ document.addEventListener("mousemove", event => {
     mouseY = event.clientY;
     const inJail = mouseIsInJail();
     currentZone = inJail ? "inside" : "outside";
-    if(!inJail){
-        document.querySelectorAll(".character.trapped.follow").forEach(element => {
-            element.classList.remove("follow");
-        });
-    }
     if (!current) return;
     if(inJail){
         current.classList.add("trapped");
