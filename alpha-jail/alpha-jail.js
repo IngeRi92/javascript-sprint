@@ -60,11 +60,14 @@ document.addEventListener("mousemove", event => {
         return;
     }
     if(current.classList.contains("trapped")) {
-        const pos = getMousePosInZone(inside);
-        const x = clamp(pos.x, 0, pos.rect.width);
-        const y = clamp(pos.y, 0, pos.rect.height);
         inside.appendChild(current);
         current.classList.remove("follow");
+        const pos = getMousePosInZone(inside);
+        const charRect = current.getBoundingClientRect();
+        const halfW = charRect.width / 2;
+        const halfH = charRect.height / 2;
+        const x = clamp(pos.x, halfW, pos.rect.width - halfW);
+        const y = clamp(pos.y, halfH, pos.rect.height - halfH);
         setPosition(current, x, y);
         current = null;
         return;
