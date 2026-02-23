@@ -8,7 +8,6 @@ document.body.appendChild(inside);
 let mouseX = 0;
 let mouseY = 0;
 let current = null;
-let currentZone = "outside";
 
 function setPosition(element, x, y){
     const rect = element.getBoundingClientRect();
@@ -34,10 +33,10 @@ function getMousePosInZone(zone){
 function mouseIsInJail(){
     const jail = inside.getBoundingClientRect();
     return (
-        mouseX >= jail.left &&
-        mouseX <= jail.right &&
-        mouseY >= jail.top &&
-        mouseY <= jail.bottom
+        mouseX > jail.left &&
+        mouseX < jail.right &&
+        mouseY > jail.top &&
+        mouseY < jail.bottom
     );
 }
 
@@ -57,20 +56,22 @@ function handleMove(event) {
     mouseX = event.clientX;
     mouseY = event.clientY;
     const inJail = mouseIsInJail();
-    currentZone = inJail ? "inside" : "outside";
     if (!current) return;
+    if (current.classList.contains("trapped")) {
+        inside.appendChild(current);
+        const pos = getClampedPositionInside(inside, current);
+        setPosition(current, pos.x, pos.y);
+        if (!inJail) {
+            current.classList.remove("follow");
+            current = null;
+        }
+        return;
+    }
     if (inJail) {
         current.classList.add("trapped");
         inside.appendChild(current);
         const pos = getClampedPositionInside(inside, current);
         setPosition(current, pos.x, pos.y);
-        return;
-    }
-    if (current.classList.contains("trapped")) {
-        const pos = getClampedPositionInside(inside, current);
-        setPosition(current, pos.x, pos.y);
-        current.classList.remove("follow");
-        current = null;
         return;
     }
     const pos = getMousePosInZone(outside);
@@ -99,7 +100,6 @@ document.addEventListener("keydown", event =>{
     char.className = "character follow";
     char.textContent = event.key;
     const spawnInside = mouseIsInJail();
-    currentZone = spawnInside ? "inside" : "outside";
     if(spawnInside){
         inside.appendChild(char);
         char.classList.add("trapped");
