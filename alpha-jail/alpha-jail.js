@@ -76,6 +76,7 @@ document.addEventListener("mousemove", event => {
     if (!current) return;
     if(inJail){
         current.classList.add("trapped");
+        current.classList.remove("follow");
         inside.appendChild(current);
         const pos = getClampedPositionInside(inside, current);
         setPosition(current, pos.x, pos.y);
@@ -111,6 +112,7 @@ document.addEventListener("keydown", event =>{
     char.className = "character follow";
     char.textContent = event.key;
     if(currentZone ==="inside"){
+        char.className = "character trapped";
         inside.appendChild(char);
         char.classList.add("trapped");
         const pos = getClampedPositionInside(inside, char);
