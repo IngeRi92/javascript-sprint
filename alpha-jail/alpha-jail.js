@@ -121,3 +121,14 @@ document.addEventListener("keydown", event =>{
     }
     current = char;
 })
+
+inside.addEventListener("mouseleave", event => {
+    if (!current) return;
+    if (current.classList.contains("trapped")) {
+        current.classList.remove("follow");
+        inside.appendChild(current);
+        const pos = getClampedPositionInside(inside, current);
+        setPosition(current, pos.x, pos.y);
+        current = null;
+    }
+});
