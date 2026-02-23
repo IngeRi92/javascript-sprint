@@ -9,6 +9,12 @@ let activeCharacter = null;
 let mousePositionX = 0;
 let mousePositionY = 0;
 
+function getMousePosition(mouseEvent) {
+    const x = typeof mouseEvent.clientX === 'number' ? mouseEvent.clientX : mouseEvent.x;
+    const y = typeof mouseEvent.clientY === 'number' ? mouseEvent.clientY : mouseEvent.y;
+    return { x, y };
+}
+
 function toPixels(value) {
     return String(value) + 'px';
 }
@@ -19,13 +25,14 @@ function moveCharacter(character, x, y) {
 }
 
 document.addEventListener('mousemove', function (mouseEvent) {
-    mousePositionX = mouseEvent.clientX;
-    mousePositionY = mouseEvent.clientY;
+    const position = getMousePosition(mouseEvent);
+    mousePositionX = position.x;
+    mousePositionY = position.y;
     if (!activeCharacter) {
         return;
     }
     const jailBoundaryX = window.innerWidth / 2;
-    const isInsideJail = mousePositionX > jailBoundaryX;
+    const isInsideJail = mousePositionX >= jailBoundaryX;
     if (isInsideJail) {
         activeCharacter.classList.add('trapped');
         moveCharacter(activeCharacter, mousePositionX, mousePositionY);
@@ -33,7 +40,7 @@ document.addEventListener('mousemove', function (mouseEvent) {
     }
     if (activeCharacter.classList.contains('trapped')) {
         activeCharacter.classList.remove('follow');
-        activeCharacter.style.left = toPixels(jailBoundaryX);
+        moveCharacter(activeCharacter, jailBoundaryX, mousePositionY);
         activeCharacter = null;
         return;
     }
@@ -61,7 +68,7 @@ document.addEventListener('keydown', function (keyboardEvent) {
     const characterElement = document.createElement('div');
     characterElement.className = 'character follow';
     characterElement.textContent = keyboardEvent.key;
-    if (mousePositionX > window.innerWidth / 2) {
+    if (mousePositionX >= window.innerWidth / 2) {
         characterElement.classList.add('trapped');
         moveCharacter(characterElement, mousePositionX, mousePositionY);
     } else {
