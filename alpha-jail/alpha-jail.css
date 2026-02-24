@@ -20,6 +20,7 @@ html, body {
 
 .inside {
     background: gray;
+    overflow: hidden;
 }
 
 .character {

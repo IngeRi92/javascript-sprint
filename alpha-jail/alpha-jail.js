@@ -33,10 +33,10 @@ function getMousePosInZone(zone){
 function mouseIsInJail(){
     const jail = inside.getBoundingClientRect();
     return (
-        mouseX >= jail.left &&
-        mouseX <= jail.right &&
-        mouseY >= jail.top &&
-        mouseY <= jail.bottom
+        mouseX > jail.left &&
+        mouseX < jail.right &&
+        mouseY > jail.top &&
+        mouseY < jail.bottom
     );
 }
 function setPositionClampedToZone(element, zone, x, y) {
@@ -109,4 +109,15 @@ document.addEventListener("keydown", event => {
         setPosition(char, pos.x, pos.y);
     }
     current = char;
+});
+
+document.addEventListener("mouseleave", () => {
+    if (!current) return;
+    if (!current.classList.contains("trapped")) return;
+
+    const pos = getMousePosInZone(inside);
+    inside.appendChild(current);
+    current.classList.remove("follow");
+    setPositionClampedToZone(current, inside, pos.x, pos.y);
+    current = null;
 });
