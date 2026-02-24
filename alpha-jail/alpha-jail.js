@@ -34,8 +34,9 @@ function getMousePosInZone(zone) {
 }
 
 function mouseIsInJail() {
+    const wallX = outside.getBoundingClientRect().right;
     const jail = inside.getBoundingClientRect();
-    return mouseX > jail.left && mouseX < jail.right && mouseY > jail.top && mouseY < jail.bottom;
+    return mouseX >= wallX + 5 && mouseX < jail.right && mouseY > jail.top && mouseY < jail.bottom;
 }
 
 function setPositionClampedToZone(element, zone, x, y) {
@@ -67,8 +68,23 @@ function cleanupInvalidTrappedFollowers() {
     });
 }
 
+function forceDetachTrappedFollowers() {
+    document.querySelectorAll(".character.trapped.follow").forEach(character => {
+        detachAtJailEdge(character);
+        if (character === current) current = null;
+    });
+}
+
 function handlePointerTransition(event) {
     readPointer(event);
+    if (event.currentTarget === inside && event.type === "mouseleave") {
+        forceDetachTrappedFollowers();
+        return;
+    }
+    if (event.currentTarget === outside && event.type === "mouseenter") {
+        forceDetachTrappedFollowers();
+        return;
+    }
     cleanupInvalidTrappedFollowers();
 }
 
@@ -94,10 +110,7 @@ document.addEventListener("mousemove", event => {
 });
 
 inside.addEventListener("mouseleave", handlePointerTransition);
-inside.addEventListener("mouseout", handlePointerTransition);
 outside.addEventListener("mouseenter", handlePointerTransition);
-outside.addEventListener("mouseover", handlePointerTransition);
-document.addEventListener("mouseout", handlePointerTransition);
 document.addEventListener("mouseleave", handlePointerTransition);
 
 document.addEventListener("keydown", event => {
