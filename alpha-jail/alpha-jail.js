@@ -83,6 +83,18 @@ function enforceTrappedFollowInvariant() {
     });
 }
 
+function forceDetachAnyTrappedFollowers() {
+    if (mouseIsInJail()) return;
+
+    document.querySelectorAll(".character.trapped.follow").forEach(ch => {
+        const pos = getMousePosInZone(inside);
+        inside.appendChild(ch);
+        ch.classList.remove("follow");
+        setPositionClampedToZone(ch, inside, pos.x, pos.y);
+        if (ch === current) current = null;
+    });
+}
+
 document.addEventListener("mousemove", event => {
     readPointer(event);
     const inJail = mouseIsInJail();
@@ -107,6 +119,21 @@ document.addEventListener("mousemove", event => {
     const pos = getMousePosInZone(outside);
     setPosition(current, pos.x, pos.y);
     enforceTrappedFollowInvariant();
+    forceDetachAnyTrappedFollowers();
+});
+
+inside.addEventListener("mouseleave", event => {
+    readPointer(event);
+    forceDetachAnyTrappedFollowers();
+});
+
+outside.addEventListener("mouseenter", event => {
+    readPointer(event);
+    forceDetachAnyTrappedFollowers();
+});
+document.addEventListener("mouseout", event => {
+    readPointer(event);
+    forceDetachAnyTrappedFollowers();
 });
 
 document.addEventListener("keydown", event => {
@@ -140,6 +167,7 @@ document.addEventListener("keydown", event => {
     }
     current = char;
     enforceTrappedFollowInvariant();
+    forceDetachAnyTrappedFollowers();
 });
 
 document.addEventListener("mouseleave", () => {
