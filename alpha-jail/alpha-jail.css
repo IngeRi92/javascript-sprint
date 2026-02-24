@@ -24,12 +24,20 @@ html, body {
 
 .character {
     position: absolute;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     background: white;
-    border: 1px solid black;
-    text-align: center;
-    line-height: 30px;
+    font-size: 20px;
+    font-weight: bold;
+    border-radius: 50%;
+    pointer-events: none;
+    user-select: none;
+    transition: none;
+    transform: translate(-50%, -50%);
+    transform-origin: 0 0;
 }
 
 .character.trapped {
