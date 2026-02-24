@@ -54,19 +54,46 @@ function updateCurrentZoneFromMouse() {
   currentZone = inJail ? "inside" : "outside";
   return inJail;
 }
+function readPointer(event) {
+    mouseX = typeof event.clientX === "number" ? event.clientX : event.x;
+    mouseY = typeof event.clientY === "number" ? event.clientY : event.y;
+}
+
+function detachTrappedCurrentAtEdge() {
+    if (!current) return;
+    if (!current.classList.contains("trapped")) return;
+
+    const pos = getMousePosInZone(inside);
+    inside.appendChild(current);
+    current.classList.remove("follow");
+    setPositionClampedToZone(current, inside, pos.x, pos.y);
+    current = null;
+}
+
+function enforceTrappedFollowInvariant() {
+    const inJail = mouseIsInJail();
+    document.querySelectorAll(".character.trapped.follow").forEach(ch => {
+        if (!inJail || ch !== current) {
+            const pos = getMousePosInZone(inside);
+            inside.appendChild(ch);
+            ch.classList.remove("follow");
+            setPositionClampedToZone(ch, inside, pos.x, pos.y);
+            if (ch === current) current = null;
+        }
+    });
+}
 
 document.addEventListener("mousemove", event => {
-    mouseX = event.clientX;
-    mouseY = event.clientY;
+    readPointer(event);
     const inJail = mouseIsInJail();
     currentZone = inJail ? "inside" : "outside";
-    if (!current) return;
+    if (!current) {
+        enforceTrappedFollowInvariant();
+        return;
+    }
     if (current.classList.contains("trapped") && !inJail) {
-        const pos = getMousePosInZone(inside);
-        inside.appendChild(current);
-        current.classList.remove("follow");
-        setPositionClampedToZone(current, inside, pos.x, pos.y);
-        current = null;
+        detachTrappedCurrentAtEdge();
+        enforceTrappedFollowInvariant();
         return;
     }
     if (inJail) {
@@ -74,22 +101,25 @@ document.addEventListener("mousemove", event => {
         inside.appendChild(current);
         const pos = getMousePosInZone(inside);
         setPositionClampedToZone(current, inside, pos.x, pos.y);
+        enforceTrappedFollowInvariant();
         return;
     }
     const pos = getMousePosInZone(outside);
     setPosition(current, pos.x, pos.y);
+    enforceTrappedFollowInvariant();
 });
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-        document.querySelectorAll(".character").forEach(element => {
-            element.remove();
-        });
+        document.querySelectorAll(".character").forEach(element => element.remove());
         current = null;
         return;
     }
     const isLetter = event.key.length === 1 && event.key >= "a" && event.key <= "z";
     if (!isLetter) return;
+    if (current && current.classList.contains("trapped") && !mouseIsInJail()) {
+        detachTrappedCurrentAtEdge();
+    }
     if (current) {
         current.classList.remove("follow");
         current = null;
@@ -109,6 +139,7 @@ document.addEventListener("keydown", event => {
         setPosition(char, pos.x, pos.y);
     }
     current = char;
+    enforceTrappedFollowInvariant();
 });
 
 document.addEventListener("mouseleave", () => {
