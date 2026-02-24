@@ -61,48 +61,48 @@ document.addEventListener("mousemove", event => {
     const inJail = mouseIsInJail();
     currentZone = inJail ? "inside" : "outside";
     if (!current) return;
-    if(inJail){
+    if (current.classList.contains("trapped") && !inJail) {
+        const pos = getMousePosInZone(inside);
+        inside.appendChild(current);
+        current.classList.remove("follow");
+        setPositionClampedToZone(current, inside, pos.x, pos.y);
+        current = null;
+        return;
+    }
+    if (inJail) {
         current.classList.add("trapped");
         inside.appendChild(current);
         const pos = getMousePosInZone(inside);
         setPositionClampedToZone(current, inside, pos.x, pos.y);
         return;
     }
-    if (current.classList.contains("trapped")) {
-        const pos = getMousePosInZone(inside);
-        inside.appendChild(current);
-        current.classList.remove("follow");
-        setPositionClampedToZone(current, inside, pos.x, pos.y);
-        current = null;
-        return;
-    }
     const pos = getMousePosInZone(outside);
     setPosition(current, pos.x, pos.y);
 });
 
-document.addEventListener("keydown", event =>{
-    if (event.key === "Escape"){
-        document.querySelectorAll(".character").forEach(element =>{
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".character").forEach(element => {
             element.remove();
         });
         current = null;
         return;
     }
     const isLetter = event.key.length === 1 && event.key >= "a" && event.key <= "z";
-    if(!isLetter) return;
-
-    if(current){
+    if (!isLetter) return;
+    if (current) {
         current.classList.remove("follow");
         current = null;
     }
     const char = document.createElement("div");
     char.className = "character follow";
     char.textContent = event.key;
-    if(currentZone ==="inside"){
+    const inJailNow = mouseIsInJail();
+    if (inJailNow) {
         inside.appendChild(char);
         char.classList.add("trapped");
         const pos = getMousePosInZone(inside);
-        setPosition(char, pos.x, pos.y);
+        setPositionClampedToZone(char, inside, pos.x, pos.y);
     } else {
         outside.appendChild(char);
         const pos = getMousePosInZone(outside);
@@ -110,4 +110,3 @@ document.addEventListener("keydown", event =>{
     }
     current = char;
 });
-
