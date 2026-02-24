@@ -110,3 +110,4 @@ document.addEventListener("keydown", event =>{
     }
     current = char;
 });
+
